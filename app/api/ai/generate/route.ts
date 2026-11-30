@@ -56,7 +56,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!model || !(model in MODELS)) {
+  if (!model || !Object.prototype.hasOwnProperty.call(MODELS, model)) {
     return NextResponse.json({ error: "Modelo não suportado." }, { status: 400 });
   }
 
