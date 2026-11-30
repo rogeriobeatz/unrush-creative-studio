@@ -9,12 +9,14 @@ import {
   Images,
   List,
   SquaresFour,
+  Sparkle,
   Swatches,
   X,
 } from "@phosphor-icons/react";
 
 const navigation = [
   { label: "Visão geral", href: "/", icon: SquaresFour },
+  { label: "AI Studio", href: "/ai-studio", icon: Sparkle },
   { label: "Projetos", href: "/projects", icon: FolderOpen },
   { label: "Biblioteca de assets", href: "/assets", icon: Images },
   { label: "Central da marca", href: "/brand-center", icon: Swatches },
