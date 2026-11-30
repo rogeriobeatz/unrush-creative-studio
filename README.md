@@ -37,7 +37,8 @@ npm run build
 
 ## Módulos
 
-- **Visão geral:** resumo dos projetos e acesso aos módulos.\n- **AI Studio:** geração de imagens pela KIE Market API (GPT Image 2, FLUX.2 Pro e Qwen 3).
+- **Visão geral:** resumo dos projetos e acesso aos módulos.
+- **AI Studio:** geração de imagens pela KIE Market API (GPT Image 2, FLUX.2 Pro e Qwen 3).
 - **Projetos:** cadastro e organização de coleções, campanhas e estampas.
 - **Biblioteca de assets:** catálogo de arquivos e referências.
 - **Central da marca:** DNA, logotipos, tipografia, cores, referências e diretrizes criativas.
@@ -57,6 +58,20 @@ Os valores de cor e as descrições iniciais são referências de trabalho e pre
 2. Persistir projetos e identidade da marca no banco de dados.
 3. Armazenar os arquivos originais em storage.
 4. Implementar briefing e fluxo de direção de arte.
-5. Expandir os modelos KIE e integrar edição com imagens de referência.\n6. Conectar o histórico de gerações e a biblioteca ao banco de dados.
+5. Expandir os modelos KIE e integrar edição com imagens de referência.
+6. Conectar o histórico de gerações e a biblioteca ao banco de dados.
 6. Adicionar versões, aprovação e preparação de artes finais.
-\n\n## Integração KIE\n\nO AI Studio usa rotas server-side para enviar tarefas à KIE e consultar o processamento. A chave da KIE nunca deve ser colocada no código do navegador ou no repositório.\n\nConfigure estas variáveis no ambiente local e na Vercel (Production/Preview, conforme necessário):\n\n- `KIE_API_KEY`: chave privada criada no painel da KIE.\n- `KIE_STUDIO_ACCESS_CODE`: código privado para restringir o uso do gerador enquanto o Studio ainda não possui autenticação.\n\nNo ambiente local, coloque-as em `.env.local` (não faça commit desse arquivo). Na Vercel, adicione-as em Project Settings → Environment Variables e faça um novo deploy. O usuário precisa informar o `KIE_STUDIO_ACCESS_CODE` na tela do AI Studio.\n\nA integração inicial oferece geração text-to-image e consulta assíncrona de tarefas. Edição com imagem de referência, armazenamento permanente, histórico e autenticação ficam para etapas posteriores. A KIE informa que os arquivos gerados ficam disponíveis por 14 dias; baixe e preserve os resultados importantes quando a persistência estiver disponível.\n
+
+
+## Integração KIE
+
+O AI Studio usa rotas server-side para enviar tarefas à KIE e consultar o processamento. A chave da KIE nunca deve ser colocada no código do navegador ou no repositório.
+
+Configure estas variáveis no ambiente local e na Vercel (Production/Preview, conforme necessário):
+
+- `KIE_API_KEY`: chave privada criada no painel da KIE.
+- `KIE_STUDIO_ACCESS_CODE`: código privado para restringir o uso do gerador enquanto o Studio ainda não possui autenticação.
+
+No ambiente local, coloque-as em `.env.local` (não faça commit desse arquivo). Na Vercel, adicione-as em Project Settings → Environment Variables e faça um novo deploy. O usuário precisa informar o `KIE_STUDIO_ACCESS_CODE` na tela do AI Studio.
+
+A integração inicial oferece geração text-to-image e consulta assíncrona de tarefas. Edição com imagem de referência, armazenamento permanente, histórico e autenticação ficam para etapas posteriores. A KIE informa que os arquivos gerados ficam disponíveis por 14 dias; baixe e preserve os resultados importantes quando a persistência estiver disponível.
