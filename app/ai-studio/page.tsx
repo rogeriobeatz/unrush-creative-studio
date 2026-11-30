@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { ArrowSquareOut, ImageSquare, LockKey, Sparkle } from "@phosphor-icons/react";
 
 const MODELS = [
@@ -27,10 +27,6 @@ export default function AIStudioPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    const saved = window.sessionStorage.getItem("unrush.kie.access");
-    if (saved) setAccessCode(saved);
-  }, []);
 
   async function requestStatus(id: string, code: string) {
     const response = await fetch(`/api/ai/status?taskId=${encodeURIComponent(id)}`, {
@@ -63,7 +59,6 @@ export default function AIStudioPage() {
       return;
     }
 
-    window.sessionStorage.setItem("unrush.kie.access", accessCode);
     setSubmitting(true);
     setStatus("waiting");
 
