@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useState, type ChangeEvent } from "react";
 import { FileArrowUp, Plus, Trash, Check, TextT, ImageSquare } from "@phosphor-icons/react";
 import { useLocalStorage } from "@/lib/use-local-storage";
 
@@ -40,10 +40,6 @@ export default function BrandCenterPage() {
   const [guidelines, setGuidelines, guidelinesLoaded] = useLocalStorage("unrush.brand.guidelines", "");
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
-    const section = new URLSearchParams(window.location.search).get("section");
-    if (sections.some((item) => item.id === section)) setActive(section as SectionId);
-  }, []);
 
   const allLoaded = dnaLoaded && logosLoaded && fontsLoaded && colorsLoaded && referencesLoaded && guidelinesLoaded;
 
