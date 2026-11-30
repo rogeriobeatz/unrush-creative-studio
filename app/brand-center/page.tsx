@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent } from "react";
-import { FileArrowUp, Plus, Trash, Check, Type, ImageSquare } from "@phosphor-icons/react";
+import { FileArrowUp, Plus, Trash, Check, TextT, ImageSquare } from "@phosphor-icons/react";
 import { useLocalStorage } from "@/lib/use-local-storage";
 
 const sections = [
@@ -197,7 +197,7 @@ function MetadataGrid({ items, setter, update, empty, swatch = false, icon }: {
     <div className="mt-6 grid gap-px border border-white/[0.07] bg-white/[0.07] md:grid-cols-2">
       {items.map((item) => {
         const hex = item.detail.match(/#[0-9a-fA-F]{6}/)?.[0];
-        const PreviewIcon = icon === "type" ? Type : ImageSquare;
+        const PreviewIcon = icon === "type" ? TextT : ImageSquare;
         return (
           <article key={item.id} className="bg-[#111] p-4">
             {swatch ? <div className="mb-4 flex h-20 items-end border border-white/10 p-2" style={{ backgroundColor: hex || "#242424" }}><span className="bg-black/60 px-2 py-1 font-mono text-[10px] text-white">{hex || "HEX não definido"}</span></div> : icon ? <div className="mb-4 flex h-14 items-center border border-white/[0.07] bg-[#0c0c0c] px-4 text-[#777]"><PreviewIcon size={22} /></div> : null}
