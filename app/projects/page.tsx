@@ -8,13 +8,15 @@ type Project = {
   id: string;
   name: string;
   category: string;
-  status: "Briefing" | "Em andamento" | "Em revisão";
+  status: "Briefing" | "Em andamento" | "Em revisão" | "In progress" | "Review";
 };
 
 const statusLabels: Record<Project["status"], string> = {
   Briefing: "Briefing",
   "Em andamento": "Em andamento",
   "Em revisão": "Em revisão",
+  "In progress": "Em andamento",
+  "Review": "Em revisão",
 };
 
 export default function ProjectsPage() {
