@@ -1,16 +1,45 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, CheckCircle, FolderOpen, Images, Plus, Sparkle } from "@phosphor-icons/react";
-import { useLocalStorage } from "@/lib/use-local-storage";
-
-type Project = { id: string; name: string; category: string; status: string };
+import type { Tables } from "@/lib/supabase/types";
+import { createClient } from "@/lib/supabase/client";
 
 export default function Home() {
-  const [projects, , projectsLoaded] = useLocalStorage<Project[]>("unrush.projects", []);
-  const [assets, , assetsLoaded] = useLocalStorage<string[]>("unrush.assets", []);
-  const projectCount = projectsLoaded ? projects.length : 0;
-  const assetCount = assetsLoaded ? assets.length : 0;
+  const [projects, setProjects] = useState<Tables<"projects">[]>([]);
+  const [projectCount, setProjectCount] = useState(0);
+  const [assetCount, setAssetCount] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadOverview() {
+      try {
+        const client = createClient();
+        const [projectResult, assetResult] = await Promise.all([
+          client.from("projects").select("*").order("created_at", { ascending: false }),
+          client.from("brand_assets").select("id", { count: "exact", head: true }),
+        ]);
+        if (projectResult.error) throw projectResult.error;
+        if (assetResult.error) throw assetResult.error;
+        if (active) {
+          setProjects(projectResult.data);
+          setProjectCount(projectResult.data.length);
+          setAssetCount(assetResult.count ?? 0);
+        }
+      } catch (loadError) {
+        if (active) setError(loadError instanceof Error ? loadError.message : "Não foi possível carregar o painel.");
+      } finally {
+        if (active) setLoaded(true);
+      }
+    }
+
+    void loadOverview();
+    return () => { active = false; };
+  }, []);
 
   return (
     <div className="mx-auto max-w-[1450px] px-5 py-9 sm:px-9 sm:py-12">
@@ -33,10 +62,12 @@ export default function Home() {
       </div>
 
       <div className="mt-12 grid grid-cols-1 gap-px border border-white/[0.07] bg-white/[0.07] sm:grid-cols-3">
-        <Metric label="PROJETOS" value={projectsLoaded ? String(projectCount).padStart(2, "0") : "—"} detail="Projetos no espaço de trabalho" icon={FolderOpen} />
-        <Metric label="ASSETS CADASTRADOS" value={assetsLoaded ? String(assetCount).padStart(2, "0") : "—"} detail="Registros na biblioteca local" icon={Images} />
-        <Metric label="IDENTIDADE DA MARCA" value="EM CONFIGURAÇÃO" detail="Central da marca disponível" icon={CheckCircle} />
+        <Metric label="PROJETOS" value={loaded && !error ? String(projectCount).padStart(2, "0") : "—"} detail="Projetos neste espaço de trabalho" icon={FolderOpen} />
+        <Metric label="ASSETS CADASTRADOS" value={loaded && !error ? String(assetCount).padStart(2, "0") : "—"} detail="Arquivos na biblioteca privada" icon={Images} />
+        <Metric label="IDENTIDADE DA MARCA" value={loaded && !error ? "CONECTADA" : "—"} detail="Dados do espaço de trabalho" icon={CheckCircle} />
       </div>
+
+      {error && <p role="alert" className="mt-5 border border-[#d52b27]/30 p-3 text-[11px] text-[#e36b67]">{error}</p>}
 
       <div className="mt-12 grid grid-cols-1 gap-10 xl:grid-cols-[1.5fr_1fr]">
         <div>
@@ -49,7 +80,9 @@ export default function Home() {
               VER TODOS <ArrowUpRight size={14} />
             </Link>
           </div>
-          {!projectsLoaded ? (
+          {error ? (
+            <div className="flex min-h-[245px] items-center justify-center border border-[#d52b27]/30 bg-[#101010] px-6 text-center text-[11px] leading-5 text-[#e36b67]">Não foi possível carregar os projetos. Verifique a conexão e tente novamente.</div>
+          ) : !loaded ? (
             <div className="flex min-h-[245px] items-center justify-center border border-white/[0.07] text-[11px] text-[#666]">Carregando projetos…</div>
           ) : projects.length === 0 ? (
             <div className="flex min-h-[245px] flex-col items-center justify-center border border-dashed border-white/[0.12] bg-[#101010] px-6 text-center">
