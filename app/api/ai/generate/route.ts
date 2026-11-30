@@ -98,23 +98,59 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
 
-    const payload = (await response.json()) as {
+    const responseText = await response.text();
+    let payload: {
       code?: number;
       msg?: string;
       data?: { taskId?: string };
-    };
+    } | null = null;
 
-    if (!response.ok || payload.code !== 200 || !payload.data?.taskId) {
+    try {
+      payload = JSON.parse(responseText) as typeof payload;
+    } catch {
+      payload = null;
+    }
+
+    if (!response.ok || payload?.code !== 200 || !payload.data?.taskId) {
+      const upstreamCode = payload?.code;
+      const message =
+        payload?.msg ||
+        (responseText.trim().startsWith("<")
+          ? "A KIE retornou uma resposta inesperada. Verifique a chave e a disponibilidade da API."
+          : responseText.slice(0, 500).trim()) ||
+        "A KIE não aceitou a solicitação.";
+
+      console.error("[KIE createTask]", {
+        httpStatus: response.status,
+        upstreamCode: upstreamCode ?? null,
+        model,
+        message,
+      });
+
+      const status =
+        upstreamCode === 402 || response.status === 402
+          ? 402
+          : upstreamCode === 429 || response.status === 429
+            ? 429
+            : upstreamCode === 400 || response.status === 400
+              ? 400
+              : 502;
+
       return NextResponse.json(
-        { error: payload.msg || "A KIE não aceitou a solicitação." },
-        { status: payload.code === 402 ? 402 : payload.code === 429 ? 429 : 502 },
+        {
+          error: message,
+          upstreamStatus: response.status,
+          upstreamCode: upstreamCode ?? null,
+        },
+        { status },
       );
     }
 
     return NextResponse.json({ taskId: payload.data.taskId, model });
-  } catch {
+  } catch (error) {
+    console.error("[KIE createTask] Network or response error:", error);
     return NextResponse.json(
-      { error: "Não foi possível conectar à KIE. Tente novamente." },
+      { error: "Não foi possível conectar à KIE. Verifique a conexão e tente novamente." },
       { status: 502 },
     );
   }
