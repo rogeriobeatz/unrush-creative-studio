@@ -9,7 +9,11 @@ const MODELS = [
   { id: "qwen3/text-to-image", name: "Qwen 3", note: "Direção visual e tipografia" },
 ] as const;
 
-const RATIOS = ["1:1", "3:2", "2:3", "4:3", "3:4", "16:9", "9:16"];
+const RATIOS_BY_MODEL: Record<ModelId, string[]> = {
+  "gpt-image-2-text-to-image": ["1:1", "9:16", "16:9", "4:3", "3:4"],
+  "flux-2/pro-text-to-image": ["1:1", "3:2", "2:3", "4:3", "3:4", "16:9", "9:16"],
+  "qwen3/text-to-image": ["1:1", "3:2", "2:3", "4:3", "3:4", "16:9", "9:16"],
+};
 
 type ModelId = (typeof MODELS)[number]["id"];
 type TaskStatus = "waiting" | "queuing" | "generating" | "success" | "fail";
@@ -18,7 +22,7 @@ export default function AIStudioPage() {
   const [accessCode, setAccessCode] = useState("");
   const [prompt, setPrompt] = useState("");
   const [model, setModel] = useState<ModelId>("gpt-image-2-text-to-image");
-  const [aspectRatio, setAspectRatio] = useState("3:2");
+  const [aspectRatio, setAspectRatio] = useState("1:1");
   const [resolution, setResolution] = useState("1K");
   const [taskId, setTaskId] = useState("");
   const [status, setStatus] = useState<TaskStatus | "idle">("idle");
@@ -26,6 +30,7 @@ export default function AIStudioPage() {
   const [images, setImages] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const availableRatios = RATIOS_BY_MODEL[model];
 
 
   async function requestStatus(id: string, code: string) {
@@ -143,7 +148,7 @@ export default function AIStudioPage() {
           </div>
 
           <label className="mb-2 block text-[9px] font-bold tracking-[0.16em] text-[#888]" htmlFor="kie-model">MODELO DE IMAGEM</label>
-          <select id="kie-model" value={model} onChange={(event) => setModel(event.target.value as ModelId)} className="mb-6 h-12 w-full border border-white/10 bg-[#0b0b0b] px-3 text-[12px] text-white outline-none focus:border-[#d52b27]">
+          <select id="kie-model" value={model} onChange={(event) => { setModel(event.target.value as ModelId); setAspectRatio("1:1"); }} className="mb-6 h-12 w-full border border-white/10 bg-[#0b0b0b] px-3 text-[12px] text-white outline-none focus:border-[#d52b27]">
             {MODELS.map((item) => <option key={item.id} value={item.id}>{item.name} — {item.note}</option>)}
           </select>
 
@@ -155,7 +160,7 @@ export default function AIStudioPage() {
             <div>
               <label className="mb-2 block text-[9px] font-bold tracking-[0.16em] text-[#888]" htmlFor="kie-ratio">PROPORÇÃO</label>
               <select id="kie-ratio" value={aspectRatio} onChange={(event) => setAspectRatio(event.target.value)} className="h-11 w-full border border-white/10 bg-[#0b0b0b] px-3 text-[12px] text-white outline-none focus:border-[#d52b27]">
-                {RATIOS.map((ratio) => <option key={ratio} value={ratio}>{ratio}</option>)}
+                {availableRatios.map((ratio) => <option key={ratio} value={ratio}>{ratio}</option>)}
               </select>
             </div>
             <div>
