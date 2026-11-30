@@ -12,6 +12,7 @@ import {
   Swatches,
   X,
 } from "@phosphor-icons/react";
+import { SignOutButton } from "@/components/studio/sign-out-button";
 
 const navigation = [
   { label: "Visão geral", href: "/", icon: SquaresFour },
@@ -23,6 +24,7 @@ const navigation = [
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  if (pathname === "/login" || pathname === "/setup") return children;
   const active =
     navigation.find((item) =>
       item.href === "/" ? pathname === "/" : pathname.startsWith(item.href),
@@ -128,6 +130,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-3 text-[11px] text-[#aaa]">
             <span className="hidden sm:inline">Área de trabalho</span>
             <span className="flex h-7 w-7 items-center justify-center bg-[#292929] text-[10px] font-bold text-white">UR</span>
+            <SignOutButton />
           </div>
         </header>
         {children}

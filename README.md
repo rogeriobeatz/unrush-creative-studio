@@ -1,25 +1,36 @@
 # UNRUSH Creative Studio
 
-Ambiente criativo da UNRUSH para organizar a identidade da marca, referências visuais, projetos e materiais de desenvolvimento de estampas.
+Ambiente criativo da UNRUSH para organizar projetos, identidade da marca, referências e arquivos.
 
 **SLOW OBSESSION™**
 
-## Tecnologias
+## Stack
 
-- Next.js 16
-- React 19
-- TypeScript
-- Tailwind CSS 4
-- shadcn/ui
-- Radix UI
-- Phosphor Icons
+- Next.js 16 / React 19 / TypeScript
+- Supabase Auth, PostgreSQL e Storage privado
+- Tailwind CSS 4 / shadcn/ui / Phosphor Icons
+- Deploy alvo na Vercel; a conexão com o repositório deve ser confirmada no painel do projeto
 
-## Requisitos
+## Configuração do Supabase
 
-- Node.js compatível com a versão do Next.js instalada
-- npm
+1. Crie um projeto no [Supabase](https://supabase.com/dashboard).
+2. No SQL Editor do projeto, execute o conteúdo de `supabase/migrations/20261130180000_initial_schema.sql`. A migration cria as tabelas, gatilhos de atualização, políticas RLS e o bucket privado `brand-assets`.
+3. Em **Project Settings → API**, copie a Project URL e a publishable key.
+4. Crie `.env.local` na raiz (ou copie `.env.example`) e preencha:
+
+   ```dotenv
+   NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sua_publishable_key
+   ```
+
+5. Em **Authentication → Users**, crie o usuário proprietário com e-mail e senha. Desative signups públicos nas configurações de Authentication. A interface não oferece cadastro público.
+6. Configure as mesmas variáveis nos ambientes Production, Preview e Development em **Project Settings → Environment Variables** da Vercel. Faça um novo deploy depois de salvar.
+
+As tabelas e arquivos são isolados pelo `auth.uid()` e protegidos por RLS. Os arquivos ficam em bucket privado e são abertos por URLs assinadas temporárias. Não adicione uma service-role key às variáveis `NEXT_PUBLIC_*` nem ao código cliente.
 
 ## Executar localmente
+
+Requer Node.js 20.9+ e npm.
 
 ```bash
 npm install
@@ -37,25 +48,17 @@ npm run build
 
 ## Módulos
 
-- **Visão geral:** resumo dos projetos e acesso aos módulos.
-- **Projetos:** cadastro e organização de coleções, campanhas e estampas.
-- **Biblioteca de assets:** catálogo de arquivos e referências.
-- **Central da marca:** DNA, logotipos, tipografia, cores, referências e diretrizes criativas.
-- **Configurações:** exportação de dados e gerenciamento do armazenamento local.
+- **Visão geral:** indicadores e projetos recentes do banco.
+- **Projetos:** cadastro, listagem e exclusão com categoria e status.
+- **Biblioteca de assets:** upload, visualização, busca, categorias e exclusão de arquivos (limite de 50 MB por arquivo).
+- **Central da marca:** DNA, logos, tipografia, cores, referências e diretrizes com salvamento no banco.
+- **Configurações:** exportação JSON dos dados e metadados. O backup não contém os arquivos binários.
 
-## Estado atual e limitações
+## Observações operacionais
 
-Esta versão é um protótipo funcional com armazenamento local no navegador (localStorage). Os dados ficam restritos ao navegador e dispositivo utilizados; não há autenticação, sincronização entre usuários ou banco de dados remoto.
-
-A biblioteca registra metadados dos arquivos selecionados (nome, tipo e tamanho), mas **não envia nem armazena os arquivos originais**. Para uso real em equipe, será necessário integrar banco de dados e armazenamento de arquivos, por exemplo Supabase Database e Supabase Storage.
-
-Os valores de cor e as descrições iniciais são referências de trabalho e precisam ser confirmados pela equipe da UNRUSH antes de serem tratados como especificações oficiais.
-
-## Próximos passos técnicos
-
-1. Configurar Supabase e autenticação.
-2. Persistir projetos e identidade da marca no banco de dados.
-3. Armazenar os arquivos originais em storage.
-4. Implementar briefing e fluxo de direção de arte.
-5. Integrar provedores de geração de imagens.
-6. Adicionar versões, aprovação e preparação de artes finais.
+- O primeiro acesso exige variáveis válidas do Supabase e uma conta criada no painel. Sem configuração, o app mostra a página `/setup`.
+- Nenhum projeto Supabase, usuário proprietário ou variável de produção é provisionado por este repositório.
+- Não há migração automática do `localStorage`; a instalação atual não tem dados locais que precisem ser preservados.
+- As famílias tipográficas listadas no briefing podem ser cadastradas na Central da marca; os arquivos/licenças oficiais precisam ser fornecidos pela UNRUSH.
+- A referência `#D52B27` permanece marcada como provisória, não como especificação oficial.
+- Briefings estruturados, versões/aprovações e geração de imagens ainda não fazem parte deste escopo de integração.
