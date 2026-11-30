@@ -59,7 +59,7 @@ export default function ProjectsPage() {
               <select value={category} onChange={(event) => setCategory(event.target.value)} className="mt-2 h-11 w-full border border-white/10 bg-[#0c0c0c] px-3 text-sm text-white"><option>Coleção</option><option>Campanha</option><option>Estampa</option><option>Identidade</option><option>Pesquisa</option></select>
             </label>
             <label className="text-[9px] font-bold tracking-widest text-[#777]">STATUS
-              <select value={status} onChange={(event) => setStatus(event.target.value)} className="mt-2 h-11 w-full border border-white/10 bg-[#0c0c0c] px-3 text-sm text-white"><option value="Briefing">Briefing</option><option value="Em andamento">Em andamento</option><option value="Em revisão">Em revisão</option></select>
+              <select value={status} onChange={(event) => setStatus(event.target.value as Project["status"])} className="mt-2 h-11 w-full border border-white/10 bg-[#0c0c0c] px-3 text-sm text-white"><option value="Briefing">Briefing</option><option value="Em andamento">Em andamento</option><option value="Em revisão">Em revisão</option></select>
             </label>
             <div className="flex gap-2"><button type="button" onClick={() => setOpen(false)} className="h-11 px-4 text-[10px] text-[#888]">CANCELAR</button><button type="submit" disabled={!name.trim()} className="h-11 bg-white px-5 text-[10px] font-bold text-black disabled:opacity-30">CRIAR</button></div>
           </div>
