@@ -63,6 +63,16 @@ export async function POST(request: Request) {
   const aspectRatio = body.aspectRatio || "1:1";
   const resolution = body.resolution || "1K";
 
+  if (
+    model === "gpt-image-2-text-to-image" &&
+    !["auto", "1:1", "9:16", "16:9", "4:3", "3:4"].includes(aspectRatio)
+  ) {
+    return NextResponse.json(
+      { error: "Proporção não suportada pelo GPT Image 2. Escolha 1:1, 9:16, 16:9, 4:3 ou 3:4." },
+      { status: 400 },
+    );
+  }
+
   let input: Record<string, string | boolean>;
   if (model === "qwen3/text-to-image") {
     input = {
