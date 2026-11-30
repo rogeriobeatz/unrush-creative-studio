@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent } from "react";
-import { FileArrowUp, Plus, Trash, Check, Palette, Type, ImageSquare } from "@phosphor-icons/react";
+import { FileArrowUp, Plus, Trash, Check, Type, ImageSquare } from "@phosphor-icons/react";
 import { useLocalStorage } from "@/lib/use-local-storage";
 
 const sections = [
